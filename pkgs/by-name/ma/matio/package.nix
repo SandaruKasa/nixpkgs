@@ -2,7 +2,6 @@
   fetchurl,
   hdf5,
   lib,
-  matio,
   nix-update-script,
   pkgconf,
   stdenv,
@@ -19,6 +18,15 @@ stdenv.mkDerivation (finalAttrs: {
     url = "https://github.com/tbeu/matio/releases/download/v${finalAttrs.version}/matio-${finalAttrs.version}.tar.gz";
     hash = "sha256-FIHcdOAdJJ6Q8GQzP5aTaf490R1sxpY+hjXFgapddxE=";
   };
+
+  __structuredAttrs = true;
+  strictDeps = true;
+  enableParallelBuilding = true;
+  outputs = [
+    "out"
+    "dev"
+    "man"
+  ];
 
   configureFlags = [ "ac_cv_va_copy=C99" ];
 
@@ -37,11 +45,11 @@ stdenv.mkDerivation (finalAttrs: {
   passthru = {
     tests = {
       pkg-config = testers.hasPkgConfigModules {
-        package = matio;
+        package = finalAttrs.finalPackage.dev;
         versionCheck = true;
       };
       version = testers.testVersion {
-        package = matio;
+        package = finalAttrs.finalPackage;
       };
     };
     updateScript = nix-update-script { };
