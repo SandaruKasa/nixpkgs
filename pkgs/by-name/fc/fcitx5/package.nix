@@ -36,6 +36,7 @@
   nixosTests,
   gettext,
   librsvg,
+  testers,
 }:
 let
   enDictVer = "20121020";
@@ -104,20 +105,57 @@ stdenv.mkDerivation (finalAttrs: {
 
   strictDeps = true;
   __structuredAttrs = true;
+  doCheck = true;
+  outputs = [
+    "out"
+    "dev"
+  ];
 
   passthru = {
     updateScript = ./update.py;
     tests = {
       inherit (nixosTests) fcitx5;
+      cmake-config = testers.hasCmakeConfigModules {
+        package = finalAttrs.finalPackage.dev;
+        versionCheck = true;
+      };
+      pkg-config = testers.hasPkgConfigModules {
+        package = finalAttrs.finalPackage.dev;
+        versionCheck = true;
+      };
     };
   };
 
   meta = {
     description = "Next generation of fcitx";
     homepage = "https://github.com/fcitx/fcitx5";
+    changelog = "https://github.com/fcitx/fcitx5/releases/tag/${finalAttrs.version}";
     license = lib.licenses.lgpl21Plus;
     mainProgram = "fcitx5";
     maintainers = with lib.maintainers; [ poscat ];
     platforms = lib.platforms.linux;
+    pkgConfigModules = [
+      "Fcitx5Config"
+      "Fcitx5Core"
+      "Fcitx5Module"
+      "Fcitx5Utils"
+    ];
+    cmakeConfigModules = [
+      "Fcitx5Config"
+      "Fcitx5Core"
+      "Fcitx5ModuleClipboard"
+      "Fcitx5ModuleDBus"
+      "Fcitx5ModuleEmoji"
+      "Fcitx5ModuleNotificationItem"
+      "Fcitx5ModuleNotifications"
+      "Fcitx5ModuleQuickPhrase"
+      "Fcitx5ModuleSpell"
+      "Fcitx5ModuleTestFrontend"
+      "Fcitx5ModuleTestIM"
+      "Fcitx5ModuleUnicode"
+      "Fcitx5ModuleWayland"
+      "Fcitx5ModuleXCB"
+      "Fcitx5Utils"
+    ];
   };
 })
