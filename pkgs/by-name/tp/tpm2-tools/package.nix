@@ -21,6 +21,15 @@ stdenv.mkDerivation (finalAttrs: {
     sha256 = "sha256-HLcxhcroFLThXHwtCyJkLWQPr0h3X0FWof2S7fhL73M=";
   };
 
+  __structuredAttrs = true;
+  strictDeps = true;
+
+  enableParallelBuilding = true;
+  outputs = [
+    "out"
+    "man"
+  ];
+
   nativeBuildInputs = [
     pkg-config
     makeWrapper
