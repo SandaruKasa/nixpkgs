@@ -2,17 +2,27 @@
   lib,
   stdenv,
   fetchFromGitHub,
-  fetchpatch,
   cmake,
   neon,
   libdiscid,
   libxml2,
   pkg-config,
+  testers,
 }:
 
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "libmusicbrainz";
   version = "5.1.0-unstable-2025-07-12";
+
+  __structuredAttrs = true;
+  strictDeps = true;
+  enableParallelBuilding = true;
+  doCheck = false; # no tests
+
+  outputs = [
+    "out"
+    "dev"
+  ];
 
   src = fetchFromGitHub {
     owner = "metabrainz";
@@ -32,6 +42,16 @@ stdenv.mkDerivation {
     libxml2
   ];
 
+  passthru = {
+    tests = {
+      pkg-config = testers.hasPkgConfigModules {
+        package = finalAttrs.finalPackage.dev;
+        versionCheck = true;
+        version = "5.1.0";
+      };
+    };
+  };
+
   meta = {
     homepage = "http://musicbrainz.org/doc/libmusicbrainz";
     description = "MusicBrainz Client Library";
@@ -42,5 +62,12 @@ stdenv.mkDerivation {
     '';
     platforms = lib.platforms.all;
     license = lib.licenses.lgpl21Plus;
+    maintainers = with lib.maintainers; [
+      sandarukasa
+    ];
+    pkgConfigModules = [
+      "libmusicbrainz5"
+      "libmusicbrainz5cc"
+    ];
   };
-}
+})
