@@ -11,6 +11,10 @@ rustPlatform.buildRustPackage (finalAttrs: {
   version = "0-unstable-2026-12-07";
 
   __structuredAttrs = true;
+  outputs = [
+    "out"
+    "dev"
+  ];
 
   src = fetchFromGitHub {
     owner = "dkaraush";
