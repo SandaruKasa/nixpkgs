@@ -6,6 +6,7 @@
   aws-c-common,
   nix,
   aws-lc,
+  testers,
 }:
 
 stdenv.mkDerivation (finalAttrs: {
@@ -20,13 +21,20 @@ stdenv.mkDerivation (finalAttrs: {
     hash = "sha256-7oKJcvoMpHVsajVkBYkAypBn1IXsddylN9Sq9KDYLwM=";
   };
 
+  __structuredAttrs = true;
+  strictDeps = true;
+  doCheck = true;
+  outputs = [
+    "out"
+    "dev"
+  ];
+
   nativeBuildInputs = [ cmake ];
 
-  buildInputs = [ aws-c-common ];
-
-  propagatedBuildInputs = [ aws-lc ]; # aws-c-cal-config has find_dependency(crypto).
-
-  strictDeps = true;
+  propagatedBuildInputs = [
+    aws-c-common
+    aws-lc
+  ];
 
   cmakeFlags = [
     (lib.cmakeBool "BUILD_SHARED_LIBS" stdenv.hostPlatform.hasSharedLibraries)
@@ -40,15 +48,20 @@ stdenv.mkDerivation (finalAttrs: {
 
   passthru.tests = {
     inherit nix;
+    cmake-config = testers.hasCmakeConfigModules {
+      package = finalAttrs.finalPackage.dev;
+      versionCheck = false;
+    };
   };
-
-  __structuredAttrs = true;
 
   meta = {
     description = "AWS Crypto Abstraction Layer";
     homepage = "https://github.com/awslabs/aws-c-cal";
     license = lib.licenses.asl20;
     platforms = lib.platforms.unix;
-    maintainers = [ ];
+    maintainers = with lib.maintainers; [
+      sandarukasa
+    ];
+    cmakeConfigModules = [ "aws-c-cal" ];
   };
 })
